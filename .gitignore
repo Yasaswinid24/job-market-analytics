@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+unmapped_skills.csv
+# full ad texts belong to the employers
+data/*.json
