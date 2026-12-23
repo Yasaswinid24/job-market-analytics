@@ -1,10 +1,10 @@
 # Power BI dashboard
 
-## Connect
+## Data source
 
-**Get data → PostgreSQL database**, server `localhost:5432`, database `jobmarket`, mode **Import**. Select `public v_bi_fact`.
+`job_market_dashboard.pbix` imports `data/job_skills_2026-08-08.csv`, an export of the PostgreSQL view `v_bi_fact`. The table is renamed to `public v_bi_fact`. If Power BI cannot find the file on your computer, change the path under **Transform data → Data source settings**.
 
-Without a database, import `data/job_skills_2026-08-08.csv` instead and rename the table to `public v_bi_fact`.
+To use the database instead, choose **Get data → PostgreSQL database**, server `localhost:5432`, database `jobmarket`, and select `public v_bi_fact`.
 
 ## Measures
 
@@ -19,14 +19,11 @@ DIVIDE(
     [Postings]
 )
 
-Skill Share % =
-DIVIDE(
-    [Postings],
-    CALCULATE([Postings], REMOVEFILTERS('public v_bi_fact'[skill_name], 'public v_bi_fact'[skill_category]))
-)
+Skill Postings =
+CALCULATE([Postings], KEEPFILTERS('public v_bi_fact'[skill_name] <> ""))
 ```
 
-Format both percentages as **Percentage** with one decimal.
+`Skill Postings` leaves out the 84 postings in which no skill was found.
 
 ## Visuals
 
@@ -34,9 +31,9 @@ Format both percentages as **Percentage** with one decimal.
 | --- | --- | --- |
 | Card | `Postings` | 610 |
 | Card | `German Required %` | 56.1% |
-| Bar chart: top skills | Y `skill_name`, X `Skill Share %`; filter: Top 10 by `Postings`, not blank | Python 44.8% |
-| Bar chart: German by job type | Y `employment_type`, X `German Required %` | Werkstudent 62.7% |
-| Matrix: skills by role | Rows `skill_name`, columns `role_type`, values `Postings` | |
-| Slicers | `employment_type`, `role_type` | |
+| Top 10 skills | `skill_name`, `Skill Postings`; Top 10 filter | Python 273 |
+| German required, by job type | `employment_type`, `German Required %` | Werkstudent 62.7% |
+| Job ads by role | `role_type`, `Postings` | BI Developer 109 |
+| Job type buttons | `employment_type` | Werkstudent: 102 postings |
 
-If a number does not match, check that the measure uses `DISTINCTCOUNT`.
+Trainee (7 postings) and part-time (17) are left out of the German chart, because percentages of so few postings are misleading.

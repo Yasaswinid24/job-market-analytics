@@ -4,6 +4,12 @@ Which skills do German employers ask for in data and AI jobs, and how often do t
 
 **Stack:** Python, PostgreSQL (star schema), SQL, Power BI, pytest
 
+## Dashboard
+
+![Power BI dashboard with the top 10 skills, German requirement by job type and job ads by role](powerbi/dashboard.jpg)
+
+Built in Power BI: [powerbi/job_market_dashboard.pbix](powerbi/job_market_dashboard.pbix)
+
 ## Results
 
 610 postings from 360 companies, downloaded on 8 August 2026.
@@ -23,7 +29,7 @@ German is explicitly required in 342 of the 610 postings (56%). For Werkstudent 
 ## How it works
 
 ```
-Job search API -> fetch.py -> transform.py -> load.py -> PostgreSQL -> Power BI
+Job search API -> fetch.py -> transform.py -> load.py -> PostgreSQL -> CSV export -> Power BI
 ```
 
 - **`src/fetch.py`** downloads postings from the Bundesagentur für Arbeit job search.
@@ -40,7 +46,7 @@ erDiagram
     skills ||--o{ job_skills : "asked in"
 ```
 
-`jobs` is the fact table, with one row per posting and download date. `job_skills` is a bridge table, because one job needs many skills and one skill appears in many jobs. Power BI reads the view `v_bi_fact`.
+`jobs` is the fact table, with one row per posting and download date. `job_skills` is a bridge table, because one job needs many skills and one skill appears in many jobs. The dashboard uses a CSV export of the view `v_bi_fact`; Power BI can also connect to the view directly.
 
 `sql/queries.sql` holds eight analysis queries, including window functions.
 
